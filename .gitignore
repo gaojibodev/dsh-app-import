@@ -1,4 +1,6 @@
 node_modules/
 dsh-import.config.json
+_session-map.json
+网页版对话/
 _backup-import-*/
 *.log
