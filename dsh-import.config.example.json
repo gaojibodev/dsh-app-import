@@ -1,0 +1,10 @@
+{
+  "dshRoot": "C:\\Users\\your-name\\.dsh",
+  "workspacePath": "D:\\projects\\your-workspace",
+  "zipDir": "D:\\projects\\your-workspace\\网页版对话",
+  "archiveDir": "D:\\projects\\your-workspace\\网页版对话\\_已导入归档",
+  "mapFile": "D:\\projects\\your-workspace\\_session-map.json",
+  "digestDir": "D:\\projects\\your-workspace",
+  "digestCore": "D:\\projects\\dsh-mech-compact\\digest-core.cjs",
+  "systemHeadSession": null
+}

@@ -1,0 +1,26 @@
+{
+  "name": "dsh-app-import",
+  "version": "0.1.0",
+  "description": "Import DeepSeek App chat exports (deepseek_data-*.zip) into DeepSeek Harness sessions as full turns or as mechanical digests.",
+  "license": "MIT",
+  "bin": {
+    "dsh-import": "bin/dsh-import.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "chat-export",
+    "import",
+    "session"
+  ],
+  "files": [
+    "bin",
+    "lib",
+    "dsh-import.config.example.json",
+    "README.md",
+    "LICENSE"
+  ]
+}
