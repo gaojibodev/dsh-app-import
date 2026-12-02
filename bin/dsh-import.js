@@ -3,7 +3,7 @@
 /**
  * Import DeepSeek App conversations into DeepSeek Harness sessions.
  *
- *   dsh-import [--zip <file>] [--config <file>] [--apply]
+ *   dsh-import [--zip <file>] [--config <file>]
  *
  * Steps, all in the console:
  *   1. list every conversation in the export and which ones are already mapped
@@ -11,8 +11,9 @@
  *   3. for each: pick the target DSH session (or create a new one)
  *   4. for each: full import (text + tool markers + images) or a mechanical digest
  *
- * Without --apply it only prints the plan. --apply rewrites session logs, so
- * DSH must be fully closed: the app keeps the live session file open.
+ * Running it imports: the plan is printed and then written, with the session
+ * files backed up first. DSH must be fully closed, since the app keeps the
+ * live session file open.
  */
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -28,7 +29,6 @@ const { loadDigestCore } = require('../lib/digest');
 const { listWorkspaceSessions, findSessionFile } = require('../lib/sessions');
 
 const uuid = () => crypto.randomUUID();
-const apply = process.argv.includes('--apply');
 
 // ---------------------------------------------------------------- input
 
@@ -243,7 +243,7 @@ async function main() {
   // start from the on-disk tail: the second batch has to continue after the
   // first, otherwise both reuse the same seqs and the log fails to load.
   const eventsByTarget = new Map();
-  const images = { written: 0, reused: 0, skipped: 0, pending: 0 };
+  const images = { written: 0, reused: 0, skipped: 0 };
 
   for (const plan of plans) {
     const { conversation, target, mode, createNew } = plan;
@@ -275,7 +275,7 @@ async function main() {
     const onDisk = createNew ? seed : readLog(target.file).filter((event) => event.type !== 'session');
     const targetEvents = createNew ? onDisk : [...onDisk, ...(eventsByTarget.get(target.file) ?? [])];
 
-    const imageOptions = { source, objectsRoot: config.objectsRoot, apply, stats: images };
+    const imageOptions = { source, objectsRoot: config.objectsRoot, stats: images };
     if (mode === 'full') {
       const events = buildFullEvents({ targetEvents, chain: conversation.chain, startIndex, images: imageOptions });
       console.log(`  「${conversation.title}」→ ${target.title}（完整）: ${events.length} 事件`);
@@ -311,9 +311,8 @@ async function main() {
     console.log(`\n合计: ${built.length} 批, ${built.reduce((sum, item) => sum + item.events.length, 0)} 个事件`);
   }
 
-  if (!apply) {
-    console.log('\n[dry] 未写入。加 --apply 才追加。');
-    if (images.pending > 0) console.log(`[dry] 有 ${images.pending} 张图片待写入附件库。`);
+  if (built.length === 0) {
+    console.log('\n没有要写入的会话，只导出摘要文件。');
     return;
   }
 

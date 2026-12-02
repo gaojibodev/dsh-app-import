@@ -21,7 +21,7 @@ DSH 官方插件 `dsh-deepseek-chat-import` 导入时会**新建**会话；本�
 
 - Node.js **24 或更高**（用到 `node:zlib` 的 zstd 接口）
 - 没有任何第三方依赖
-- 执行 `--apply` 前请**完全退出 DSH**：运行中的 app 会一直持有会话文件
+- 运行前请**完全退出 DSH**：运行中的 app 会一直持有会话文件
 
 ## 安装
 
@@ -57,9 +57,8 @@ cp dsh-import.config.example.json dsh-import.config.json
 ## 用法
 
 ```bash
-node bin/dsh-import.js                 # 自动挑 zipDir 里最新的 zip，只列计划
+node bin/dsh-import.js                 # 自动挑 zipDir 里最新的 zip 并导入
 node bin/dsh-import.js --zip <file>    # 指定 zip
-node bin/dsh-import.js --apply         # 真正写入
 node bin/dsh-import.js --print-config  # 打印实际生效的路径
 ```
 
@@ -70,7 +69,7 @@ node bin/dsh-import.js --print-config  # 打印实际生效的路径
 3. 为每个会话选目标：`编号`（追加到该会话）、`n`（新建会话）、`s`（只导出摘要文件）
 4. 选形态：`1` 完整导入，`2` 机械摘要（默认）
 
-最后打印计划（事件数、轮数、token 估算），`--apply` 才落盘。
+最后打印计划（事件数、轮数、token 估算），然后直接写入、备份并归档 zip。没有预演模式。
 
 ## 写进会话的东西
 
@@ -97,10 +96,10 @@ turn/start → step/start → user/message → assistant/message → step/end �
 
 ## 安全设计
 
-- **默认 dry-run**：不加 `--apply` 只打印计划，不碰会话
 - **写入前自检**：`seq` 必须连续、时间不许倒退，任何一条不满足就整批放弃，会话文件原样不动
 - **同一次导入多个会话到同一目标**：后一批会接着前一批的 `seq`/`turn`/时间往下排；这是必须的，否则两批共用编号会让日志直接读不出来
-- **先备份再写**：`--apply` 会把目标会话拷到 `_backup-import-<时间戳>/`
+- **先备份再写**：目标会话先拷到 `_backup-import-<时间戳>/`
+- **只导摘要不动会话**：目标选 `s` 时只写 md 文件，zip 留在收件箱，不归档、不记映射
 - **幂等基线**：`_session-map.json` 记录每个 App 会话上次导入到哪条消息，下次只追加新的部分
 
 ## 已知限制
